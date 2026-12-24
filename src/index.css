@@ -1,0 +1,66 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Editorial (deal 3/3, seed ncert-biology-classroom-hub-0591) · redesign: full
+ * nav: kept top bar, doubt link dropped at owner's request · signature: the labelled 3D specimen stage with smartboard mode · states: loading, empty, quiz, exploded, fullscreen
+ * axes: light/display-condensed/chromatic-green · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, app density kept familiar so the smartboard stage stays the signature */
+/* Hallmark · waive 39b · quiz answer rows measured 60px · smartboard touch targets for a whole class */
+/* Hallmark · dropped flashcards and doubt box · the owner asked to remove both, smartboard mode retained */
+@import url("./tokens.css");
+@import url("./base.css");
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Source Serif 4", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-variation-settings: "wdth" 78, "opsz" 48;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Editorial theme furniture: heavy rule opens a section, serif standfirst under it. */
+.opens {
+  border-top: var(--rule-heavy) solid var(--color-ink);
+  padding-top: var(--space-lg);
+}
+.standfirst {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.notes-prose {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+button:active, a:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, a:active { transform: none; }
+}

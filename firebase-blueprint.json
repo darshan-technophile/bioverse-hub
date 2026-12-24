@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "Student Study Progress",
+      "description": "Per-user synced completed self-checks and best quiz scores.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "completedSelfChecks": {
+          "type": "array",
+          "description": "Bounded list of completed chapter self-check prompt IDs (max 150)."
+        },
+        "bestScore10": {
+          "type": "integer",
+          "description": "Best percentage score for Class 10 quiz."
+        },
+        "bestScore11": {
+          "type": "integer",
+          "description": "Best percentage score for Class 11 quiz."
+        },
+        "bestScore12": {
+          "type": "integer",
+          "description": "Best percentage score for Class 12 quiz."
+        },
+        "quizAttempts": {
+          "type": "integer",
+          "description": "Total completed quiz rounds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when progress record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "completedSelfChecks",
+        "bestScore10",
+        "bestScore11",
+        "bestScore12",
+        "quizAttempts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Private per-user study progress synced across devices for signed-in users."
+    }
+  }
+}

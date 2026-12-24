@@ -1,0 +1,8 @@
+{
+  "name": "Remix BioVerse Hub",
+  "description": "An interactive NCERT Biology classroom hub for Classes 10, 11 and 12 with labelled 3D models, illustrated chapter notes, daily quizzes and a fullscreen smartboard mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
