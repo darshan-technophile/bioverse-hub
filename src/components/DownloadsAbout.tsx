@@ -10,7 +10,7 @@ const TEXTBOOKS = [
     detail: 'All 19 chapters in one PDF, with a clickable chapter index on page 1 and bookmarks throughout.',
     pages: '265 pages',
     size: '25 MB',
-    href: '/downloads/NCERT-Biology-Class-11-Complete.pdf',
+    href: 'https://drive.google.com/file/d/1cardxnbTi2b90dE9YuwNVtq73lLXPCg7/view?usp=sharing',
     filename: 'NCERT-Biology-Class-11-Complete.pdf'
   },
   {
@@ -19,7 +19,7 @@ const TEXTBOOKS = [
     detail: 'All 13 chapters in one PDF, with a clickable chapter index on page 1 and bookmarks throughout.',
     pages: '241 pages',
     size: '34 MB',
-    href: '/downloads/NCERT-Biology-Class-12-Complete.pdf',
+    href: 'https://drive.google.com/file/d/1DvqugEyASbU1hyPyC_A8aO4asvYnUED3/view?usp=sharing',
     filename: 'NCERT-Biology-Class-12-Complete.pdf'
   }
 ];
@@ -65,7 +65,8 @@ export const DownloadsAbout: React.FC = () => {
                 </div>
                 <a
                   href={book.href}
-                  download={book.filename}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" />
