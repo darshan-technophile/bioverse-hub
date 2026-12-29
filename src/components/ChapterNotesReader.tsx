@@ -189,7 +189,7 @@ export const ChapterNotesReader: React.FC<ChapterNotesReaderProps> = ({
   };
 
   return (
-    <div className="space-y-6 notes-prose">
+    <div className="space-y-6 notes-prose text-base lg:text-[1.0625rem]">
       {/* Illustrated Schematic Box */}
       <div className="rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/14 p-4">
         <p className="text-xs font-bold text-[var(--color-ink)] mb-2">{note.diagramTitle}</p>
@@ -217,7 +217,7 @@ export const ChapterNotesReader: React.FC<ChapterNotesReaderProps> = ({
         <h4 className="font-serif text-lg font-bold text-[var(--color-ink)] mb-2.5">
           {note.comparison.title}
         </h4>
-        <div className="overflow-x-auto rounded-none border border-[var(--color-ink)]/15">
+        <div className="overflow-x-auto no-scrollbar rounded-none border border-[var(--color-ink)]/15 -mx-1 px-0">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-[var(--color-ink)] text-[var(--color-paper)]">
@@ -275,7 +275,7 @@ export const ChapterNotesReader: React.FC<ChapterNotesReaderProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleAnswer(item.id)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-ink)] hover:underline"
+                    className="inline-flex items-center gap-1 min-h-11 lg:min-h-0 text-[13px] lg:text-xs font-bold text-[var(--color-ink)] hover:underline"
                   >
                     {revealed ? (
                       <>
@@ -293,7 +293,7 @@ export const ChapterNotesReader: React.FC<ChapterNotesReaderProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleSelfCheck(item.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-none text-xs font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1 rounded-none text-[13px] lg:text-xs font-medium transition-colors ${
                       mastered
                         ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                         : 'border border-[var(--color-ink)]/25 text-[var(--color-ink)] hover:bg-[var(--color-paper)]'
@@ -329,7 +329,7 @@ export const ChapterNotesReader: React.FC<ChapterNotesReaderProps> = ({
               <button
                 type="button"
                 onClick={() => onDownload(res)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-11 lg:min-h-0 lg:py-1.5 text-[13px] lg:text-xs font-bold rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download

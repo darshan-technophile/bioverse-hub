@@ -25,10 +25,10 @@ const FAQS = [
 
 export const FaqSection: React.FC = () => {
   return (
-    <section id="faq" className="relative py-16 lg:py-20 bg-[var(--color-paper)] border-t border-[var(--color-rule)]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="max-w-xl mb-9">
-          <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+    <section id="faq" className="relative py-12 lg:py-20 bg-[var(--color-paper)] border-t border-[var(--color-rule)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-xl mb-7 lg:mb-9">
+          <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
             Questions, answered
           </h2>
           <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -37,13 +37,13 @@ export const FaqSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
           {FAQS.map((item) => (
             <article
               key={item.q}
-              className="bg-[var(--color-paper-2)] border border-[var(--color-rule)] p-6 sm:p-8 transition-colors duration-200 hover:border-[var(--color-ink)]"
+              className="bg-[var(--color-paper-2)] border border-[var(--color-rule)] p-5 sm:p-8 transition-colors duration-200 hover:border-[var(--color-ink)]"
             >
-              <h3 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] leading-snug mb-3">
+              <h3 className="text-lg sm:text-2xl font-bold text-[var(--color-ink)] leading-snug mb-3">
                 {item.q}
               </h3>
               <p className="text-[var(--color-ink-2)] leading-relaxed">{item.a}</p>

@@ -25,6 +25,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
   const [activeUnit, setActiveUnit] = useState<string>('All Units');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeChapter, setActiveChapter] = useState<ChapterData | null>(null);
+  const [showAllMobile, setShowAllMobile] = useState(false);
 
   const totalSelfChecks = useMemo(
     () => Object.values(CHAPTER_NOTES_BY_ID).reduce((sum, n) => sum + n.selfChecks.length, 0),
@@ -47,7 +48,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
     });
   }, [activeClass, activeUnit, searchQuery]);
 
-  const renderChapterCard = (chapter: ChapterData) => {
+  const renderChapterCard = (chapter: ChapterData, index = 0) => {
     const chChecks = CHAPTER_NOTES_BY_ID[chapter.id]?.selfChecks ?? [];
     const chChecksDone = chChecks.filter((sc) =>
       progress.completedSelfChecks.includes(sc.id)
@@ -57,7 +58,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
     return (
       <article
         key={chapter.id}
-        className="group bg-[var(--color-paper)] border border-[var(--color-rule)] p-6 flex flex-col justify-between transition-colors duration-200 hover:border-[var(--color-ink)]"
+        className={`group bg-[var(--color-paper)] border border-[var(--color-rule)] p-5 lg:p-6 flex-col justify-between transition-colors duration-200 hover:border-[var(--color-ink)] ${!showAllMobile && index >= 8 ? 'hidden lg:flex' : 'flex'}`}
       >
         <div>
           <div className="flex items-center justify-between text-xs text-[var(--color-muted)] mb-3 tabular-nums">
@@ -67,13 +68,13 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
             <span>Class {chapter.grade}</span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] mb-2.5 leading-snug">
+          <h3 className="text-lg sm:text-2xl font-bold text-[var(--color-ink)] mb-2 lg:mb-2.5 leading-snug">
             {chapter.title}
           </h3>
-          <p className="text-sm text-[var(--color-ink-2)] leading-relaxed mb-4">
+          <p className="text-sm text-[var(--color-ink-2)] leading-relaxed mb-3 lg:mb-4 line-clamp-3 lg:line-clamp-none">
             {chapter.summary}
           </p>
-          <p className="text-xs text-[var(--color-muted)] leading-relaxed mb-5">
+          <p className="hidden lg:block text-xs text-[var(--color-muted)] leading-relaxed mb-5">
             {chapter.keyTopics.join(', ')}
           </p>
         </div>
@@ -100,7 +101,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
           <button
             type="button"
             onClick={() => setActiveChapter(chapter)}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-4 min-h-12 py-2.5 text-sm font-bold lg:font-medium bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4" />
             Read chapter notes
@@ -111,7 +112,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
               href={BANK_OF_BIOLOGY_PPT[chapter.id]}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium border border-[var(--color-rule-2)] text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors whitespace-nowrap"
+              className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 min-h-12 py-2.5 text-[13px] sm:text-sm font-medium border border-[var(--color-rule-2)] text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors whitespace-nowrap"
             >
               <Presentation className="w-4 h-4" />
               PPT slides on Bank of Biology
@@ -157,11 +158,11 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
   };
 
   return (
-    <section id="chapters" className="relative py-16 lg:py-20 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="opens flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9">
+    <section id="chapters" className="relative py-12 lg:py-20 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="opens flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-6 mb-6 lg:mb-9">
           <div className="max-w-xl">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+            <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
               Chapter notes for every class
             </h2>
             <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -174,19 +175,19 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setShowAllMobile(false); }}
               placeholder="Search chapters or NCERT terms"
               aria-label="Search chapters or biology terms"
-              className="w-full pl-10 pr-4 py-3 text-sm bg-[var(--color-paper)] border border-[var(--color-muted)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-ink)]"
+              className="w-full pl-10 pr-4 min-h-12 py-3 text-base lg:text-sm bg-[var(--color-paper)] border border-[var(--color-muted)] text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-[var(--color-ink)]"
             />
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 lg:gap-4 mb-6 lg:mb-8">
           <div
             role="tablist"
             aria-label="Filter chapters by class"
-            className="inline-flex flex-wrap items-center gap-1"
+            className="grid grid-cols-4 md:inline-flex md:flex-wrap items-center gap-1 sticky top-[3.75rem] lg:static z-30 bg-[var(--color-paper-2)] py-2 -my-2 md:py-0 md:my-0"
           >
             {CLASS_FILTERS.map((item) => {
               const active = activeClass === item.value;
@@ -199,8 +200,9 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
                   onClick={() => {
                     setActiveClass(item.value);
                     setActiveUnit('All Units');
+                    setShowAllMobile(false);
                   }}
-                  className={`px-4 py-2 text-xs sm:text-sm font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-1 sm:px-4 min-h-11 lg:min-h-0 py-2 text-[13px] sm:text-sm font-medium border transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[var(--color-ink)] border-[var(--color-ink)] text-[var(--color-paper)]'
                       : 'bg-[var(--color-paper)] border-[var(--color-rule-2)] text-[var(--color-ink)] hover:border-[var(--color-ink)]'
@@ -227,7 +229,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
               <button
                 type="button"
                 onClick={() => signInWithGoogle().catch(() => {})}
-                className="inline-flex items-center gap-1 text-[var(--color-ink)] font-bold underline underline-offset-4 decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent)]"
+                className="inline-flex items-center gap-1 min-h-11 lg:min-h-0 text-[var(--color-ink)] font-bold underline underline-offset-4 decoration-[var(--color-rule-2)] hover:decoration-[var(--color-accent)]"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign in to sync progress
@@ -237,7 +239,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
         </div>
 
         {activeClass === '11' && (
-          <div className="mb-8 flex flex-wrap items-center gap-2">
+          <div className="mb-6 lg:mb-8 flex lg:flex-wrap items-center gap-2 overflow-x-auto lg:overflow-visible no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">
             {['All Units', ...CLASS_11_UNIT_LABELS].map((unitLabel) => {
               const isSelected = activeUnit === unitLabel;
               const shortText = unitLabel === 'All Units' ? 'All 5 units (19 chapters)' : unitLabel.split('–')[0].trim();
@@ -247,7 +249,7 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
                   type="button"
                   title={unitLabel}
                   onClick={() => setActiveUnit(unitLabel)}
-                  className={`px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap ${
+                  className={`px-3 min-h-11 lg:min-h-0 lg:py-1.5 shrink-0 text-xs font-medium border transition-colors whitespace-nowrap ${
                     isSelected
                       ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-accent-ink)] font-bold'
                       : 'bg-[var(--color-paper)] border-[var(--color-rule-2)] text-[var(--color-ink)] hover:border-[var(--color-ink)]'
@@ -291,39 +293,49 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
                       {unitChapters.length} {unitChapters.length === 1 ? 'chapter' : 'chapters'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {unitChapters.map(renderChapterCard)}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+                    {unitChapters.map((ch) => renderChapterCard(ch, filteredChapters.indexOf(ch)))}
                   </div>
                 </div>
               );
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredChapters.map(renderChapterCard)}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            {filteredChapters.map((ch, i) => renderChapterCard(ch, i))}
           </div>
+        )}
+
+        {!showAllMobile && filteredChapters.length > 8 && (
+          <button
+            type="button"
+            onClick={() => setShowAllMobile(true)}
+            className="lg:hidden mt-5 w-full min-h-12 inline-flex items-center justify-center px-4 py-3 text-sm font-bold border border-[var(--color-ink)] text-[var(--color-ink)] bg-[var(--color-paper)] active:bg-[var(--color-ink)] active:text-[var(--color-paper)] transition-colors"
+          >
+            Show all {filteredChapters.length} chapters
+          </button>
         )}
       </div>
 
       {activeChapter && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[var(--color-ink)]/70"
+          className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-6 bg-[var(--color-ink)]/70"
           role="dialog"
           aria-modal="true"
           aria-labelledby="chapter-modal-title"
           onClick={closeChapter}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[var(--color-paper)] border border-[var(--color-ink)]"
+            className="w-full max-w-2xl h-full sm:h-auto max-h-full sm:max-h-[90vh] overflow-y-auto overscroll-contain bg-[var(--color-paper)] border border-[var(--color-ink)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-[var(--color-rule)]">
+            <div className="sticky top-0 z-10 bg-[var(--color-paper)] flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-[var(--color-rule)]">
               <div>
                 <p className="text-xs text-[var(--color-muted)] mb-1 tabular-nums">
                   Class {activeChapter.grade}, Chapter {activeChapter.number}
                   {activeChapter.unit ? `, ${activeChapter.unit}` : ''}
                 </p>
-                <h3 id="chapter-modal-title" className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
+                <h3 id="chapter-modal-title" className="text-[1.45rem] sm:text-3xl font-bold text-[var(--color-ink)] leading-tight">
                   {activeChapter.title}
                 </h3>
               </div>
@@ -331,13 +343,13 @@ export const ResourceVault: React.FC<ResourceVaultProps> = ({ onNotify }) => {
                 type="button"
                 onClick={closeChapter}
                 aria-label="Close chapter notes"
-                className="p-2 text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] transition-colors"
+                className="inline-flex items-center justify-center w-11 h-11 shrink-0 -mr-2 text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6">
               <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] mb-4">
                 <FileText className="w-3.5 h-3.5" />
                 Illustrated notes with self-checks

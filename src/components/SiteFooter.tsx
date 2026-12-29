@@ -5,9 +5,9 @@ import { BIO_MODELS } from '../data/ncertModelsData';
 export const SiteFooter: React.FC = () => {
   const labelledParts = BIO_MODELS.reduce((sum, m) => sum + m.parts.length, 0);
   return (
-    <footer className="bg-[var(--color-ink)] text-[var(--color-paper)] py-14">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[var(--color-paper)]/20">
+    <footer className="bg-[var(--color-ink)] text-[var(--color-paper)] py-10 lg:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-8 lg:pb-10 border-b border-[var(--color-paper)]/20">
           <div className="md:col-span-5">
             <a href="#top" className="text-2xl font-bold tracking-tight">
               BioVerse Hub
@@ -19,7 +19,7 @@ export const SiteFooter: React.FC = () => {
 
           <div className="md:col-span-3">
             <p className="text-sm font-bold mb-3">Contents</p>
-            <ul className="space-y-2 text-sm text-[var(--color-paper)]/85">
+            <ul className="text-sm text-[var(--color-paper)]/85 [&_a]:flex [&_a]:items-center [&_a]:min-h-11 lg:[&_a]:min-h-0 lg:space-y-2">
               <li><a href="#lab" className="underline-offset-4 hover:underline">3D model lab</a></li>
               <li><a href="#chapters" className="underline-offset-4 hover:underline">Chapter notes</a></li>
               <li><a href="#quiz" className="underline-offset-4 hover:underline">Daily quiz</a></li>

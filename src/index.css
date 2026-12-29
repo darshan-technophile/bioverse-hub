@@ -43,6 +43,7 @@
 }
 
 /* Editorial theme furniture: heavy rule opens a section, serif standfirst under it. */
+@layer components {
 .opens {
   border-top: var(--rule-heavy) solid var(--color-ink);
   padding-top: var(--space-lg);
@@ -58,8 +59,21 @@
   line-height: 1.6;
 }
 
+}
+
 button:active, a:active {
   transform: translateY(1px);
+}
+
+/* Mobile: tighter editorial furniture, no iOS input zoom, room for the bottom tab bar */
+@media (max-width: 1023px) {
+  .opens { padding-top: var(--space-md); }
+  .standfirst { font-size: 1rem; line-height: 1.5; }
+  html { scroll-padding-top: 4.5rem; }
+  body { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+  input, select, textarea { font-size: 16px; }
+  .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   button:active, a:active { transform: none; }

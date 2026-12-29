@@ -35,10 +35,10 @@ export const DownloadsAbout: React.FC = () => {
   const labelledParts = BIO_MODELS.reduce((sum, m) => sum + m.parts.length, 0);
   return (
     <>
-      <section id="downloads" className="relative py-16 lg:py-20 bg-[var(--color-paper)] border-t border-[var(--color-rule)]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="opens max-w-xl mb-9">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+      <section id="downloads" className="relative py-12 lg:py-20 bg-[var(--color-paper)] border-t border-[var(--color-rule)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          <div className="opens max-w-xl mb-7 lg:mb-9">
+            <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
               The whole textbook, one file
             </h2>
             <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -46,17 +46,17 @@ export const DownloadsAbout: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
             {TEXTBOOKS.map((book) => (
               <article
                 key={book.grade}
-                className="bg-[var(--color-paper-2)] border border-[var(--color-rule)] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-200 hover:border-[var(--color-ink)]"
+                className="bg-[var(--color-paper-2)] border border-[var(--color-rule)] p-5 sm:p-8 flex flex-col justify-between transition-colors duration-200 hover:border-[var(--color-ink)]"
               >
                 <div>
                   <p className="text-xs font-medium text-[var(--color-muted)] mb-3 tabular-nums">
                     {book.grade} · {book.pages} · {book.size}
                   </p>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] leading-snug mb-3">
+                  <h3 className="text-[1.4rem] sm:text-3xl font-bold text-[var(--color-ink)] leading-snug mb-3">
                     {book.title}
                   </h3>
                   <p className="text-sm text-[var(--color-ink-2)] leading-relaxed mb-6">
@@ -67,7 +67,7 @@ export const DownloadsAbout: React.FC = () => {
                   href={book.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-12 py-3 text-sm font-bold bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" />
                   Download {book.grade} PDF
@@ -83,10 +83,10 @@ export const DownloadsAbout: React.FC = () => {
         </div>
       </section>
 
-      <section id="about" className="relative py-16 lg:py-20 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="opens max-w-xl mb-9">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+      <section id="about" className="relative py-12 lg:py-20 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          <div className="opens max-w-xl mb-7 lg:mb-9">
+            <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
               About BioVerse Hub
             </h2>
             <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -94,10 +94,10 @@ export const DownloadsAbout: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <article className="bg-[var(--color-paper)] border border-[var(--color-rule)] p-6 sm:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+            <article className="bg-[var(--color-paper)] border border-[var(--color-rule)] p-5 sm:p-8">
               <p className="text-xs font-medium text-[var(--color-muted)] mb-2">Builder</p>
-              <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] leading-snug">
+              <h3 className="text-[1.4rem] sm:text-3xl font-bold text-[var(--color-ink)] leading-snug">
                 Hashim Amaan
               </h3>
               <p className="text-sm text-[var(--color-ink-2)] leading-relaxed mt-3">
@@ -105,9 +105,9 @@ export const DownloadsAbout: React.FC = () => {
               </p>
             </article>
 
-            <article className="bg-[var(--color-paper)] border border-[var(--color-rule)] p-6 sm:p-8">
+            <article className="bg-[var(--color-paper)] border border-[var(--color-rule)] p-5 sm:p-8">
               <p className="text-xs font-medium text-[var(--color-muted)] mb-2">Co-creator</p>
-              <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] leading-snug">
+              <h3 className="text-[1.4rem] sm:text-3xl font-bold text-[var(--color-ink)] leading-snug">
                 Darshan Saravanan
               </h3>
               <p className="text-sm text-[var(--color-ink-2)] leading-relaxed mt-3 mb-6">

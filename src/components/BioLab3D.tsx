@@ -81,13 +81,14 @@ function detectSoftwareGl(): boolean {
 
 export const BioLab3D: React.FC = () => {
   const stageShellRef = useRef<HTMLDivElement | null>(null);
+  const chipRailRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [activeGrade, setActiveGrade] = useState<GradeLevel>('12');
   const [modelId, setModelId] = useState<ModelId>('dna');
   const [selectedPartId, setSelectedPartId] = useState<string>('at-pair');
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [showHotspots, setShowHotspots] = useState<boolean>(true);
-  const [dockExpanded, setDockExpanded] = useState<boolean>(true);
+  const [dockExpanded, setDockExpanded] = useState<boolean>(() => typeof window === 'undefined' || window.innerWidth >= 1024);
   const [quizMode, setQuizMode] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showSmartboardPanel, setShowSmartboardPanel] = useState<boolean>(true);
@@ -213,8 +214,9 @@ export const BioLab3D: React.FC = () => {
       setIsFullscreen(false);
       return;
     }
-    setShowSmartboardPanel(true);
-    setDockExpanded(true);
+    // On phones the notes sheet + dock would bury the stage; start clean, both one tap away
+    setShowSmartboardPanel(window.innerWidth >= 1024);
+    setDockExpanded(window.innerWidth >= 1024);
     setIsFullscreen(true);
     const el = stageShellRef.current;
     if (el && el.requestFullscreen) {
@@ -245,8 +247,11 @@ export const BioLab3D: React.FC = () => {
 
   useEffect(() => {
     quizModeRef.current = quizMode;
+    Object.values(hotspotDomRefs.current).forEach((el) => {
+      if (el) delete el.dataset.lw;
+    });
     sceneApiRef.current?.refreshHotspotsNow();
-  }, [quizMode]);
+  }, [quizMode, isFullscreen]);
 
   useEffect(() => {
     identifiedRef.current = identifiedIds;
@@ -268,6 +273,13 @@ export const BioLab3D: React.FC = () => {
     return [selectedPart, ...distractors].sort((a, b) => a.name.localeCompare(b.name));
   }, [quizMode, partsList, selectedPart]);
 
+  const scrollStageIntoViewOnMobile = () => {
+    if (window.innerWidth >= 1024) return;
+    requestAnimationFrame(() => {
+      stageShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const switchToModel = (nextId: ModelId) => {
     const spec = getModelSpec(nextId);
     setModelId(nextId);
@@ -283,6 +295,15 @@ export const BioLab3D: React.FC = () => {
     manualPhaseRef.current = null;
     sceneApiRef.current?.loadModel(nextId);
   };
+
+  // Keep the active model chip visible in the mobile rail without scrolling the page
+  useEffect(() => {
+    const rail = chipRailRef.current;
+    if (!rail) return;
+    const chip = rail.querySelector<HTMLElement>(`[data-model-chip="${modelId}"]`);
+    if (!chip) return;
+    rail.scrollTo({ left: chip.offsetLeft - rail.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' });
+  }, [modelId, activeGrade]);
 
   const handleGradeChange = (grade: GradeLevel) => {
     if (grade === activeGrade) return;
@@ -361,7 +382,6 @@ export const BioLab3D: React.FC = () => {
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -372,6 +392,9 @@ export const BioLab3D: React.FC = () => {
     camera.position.set(...initialSpec.defaultCamera.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    // OrbitControls sets touch-action:none, which traps page scroll on phones.
+    // pan-y lets a vertical swipe scroll past the stage; sideways drags still orbit.
+    renderer.domElement.style.touchAction = 'pan-y';
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
@@ -443,6 +466,9 @@ export const BioLab3D: React.FC = () => {
       const cHeight = container.clientHeight || 1;
       const spec = getModelSpec(modelIdRef.current);
 
+      type LabelBox = { el: HTMLButtonElement; x: number; y: number; w: number; h: number; selected: boolean };
+      const boxes: LabelBox[] = [];
+
       spec.parts.forEach((part) => {
         const el = hotspotDomRefs.current[part.id];
         if (!el) return;
@@ -461,11 +487,45 @@ export const BioLab3D: React.FC = () => {
         const inside = inFront && x > 36 && x < cWidth - 36 && y > 40 && y < cHeight - 76;
 
         if (inside) {
-          el.style.visibility = 'visible';
-          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          // Cache label size; offsetWidth is 0 while visibility:hidden on first frame
+          if (!el.dataset.lw) {
+            el.style.visibility = 'visible';
+            el.dataset.lw = String(el.offsetWidth || 90);
+            el.dataset.lh = String(el.offsetHeight || 28);
+          }
+          boxes.push({
+            el,
+            x,
+            y,
+            w: Number(el.dataset.lw),
+            h: Number(el.dataset.lh),
+            selected: part.id === selectedPartRef.current
+          });
         } else {
           el.style.visibility = 'hidden';
         }
+      });
+
+      // De-overlap: on a narrow stage labels pile up (e.g. lac operon genes in a row).
+      // Selected label keeps its anchor; others nudge down until clear.
+      boxes.sort((a, b) => Number(b.selected) - Number(a.selected) || a.y - b.y);
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = 0; j < i; j++) {
+          const a = boxes[i];
+          const b = boxes[j];
+          const overlapX = Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2;
+          const overlapY = Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 2;
+          if (overlapX && overlapY) {
+            a.y = b.y + (a.h + b.h) / 2 + 2;
+          }
+        }
+      }
+
+      boxes.forEach(({ el, x, y, w, h }) => {
+        const cx = Math.min(Math.max(x, w / 2 + 2), cWidth - w / 2 - 2);
+        const cy = Math.min(Math.max(y, h / 2 + 2), cHeight - h / 2 - 2);
+        el.style.visibility = 'visible';
+        el.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       });
     };
 
@@ -772,8 +832,8 @@ export const BioLab3D: React.FC = () => {
                 key={part.id}
                 type="button"
                 onClick={() => handleSelectPart(part.id, true)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-none font-medium transition-colors whitespace-nowrap shrink-0 border ${
-                  large ? 'text-xs' : 'text-[11px]'
+                className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:px-2.5 lg:py-1.5 rounded-none font-medium transition-colors whitespace-nowrap shrink-0 border ${
+                  large ? 'text-xs' : 'text-xs lg:text-[11px]'
                 } ${
                   isActive
                     ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)] border-[var(--color-ochre)]'
@@ -813,8 +873,8 @@ export const BioLab3D: React.FC = () => {
                   key={choice.id}
                   type="button"
                   onClick={() => handleQuizGuess(choice.id)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-none bg-[var(--color-ink-deep)]/60 border border-[var(--color-paper)]/15 font-medium text-[var(--color-paper)] hover:border-[var(--color-ochre)] hover:bg-[var(--color-accent)] transition-colors ${
-                    large ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+                  className={`w-full text-left px-3.5 min-h-12 py-2.5 rounded-none bg-[var(--color-ink-deep)]/60 border border-[var(--color-paper)]/15 font-medium text-[var(--color-paper)] hover:border-[var(--color-ochre)] hover:bg-[var(--color-accent)] transition-colors ${
+                    large ? 'text-sm sm:text-base' : 'text-sm'
                   }`}
                 >
                   {choice.name}
@@ -864,7 +924,7 @@ export const BioLab3D: React.FC = () => {
               {selectedPart.name}
             </h3>
 
-            <div className={`space-y-4 leading-relaxed ${large ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}>
+            <div className={`space-y-4 leading-relaxed ${large ? 'text-sm sm:text-base' : 'text-sm'}`}>
               <div>
                 <p className="text-xs font-medium text-[var(--color-ochre)] mb-0.5">Structure</p>
                 <p className="text-[var(--color-paper)]/90">{selectedPart.structure}</p>
@@ -878,7 +938,7 @@ export const BioLab3D: React.FC = () => {
 
           <div className="mt-5 pt-3.5 border-t border-[var(--color-paper)]/15">
             <p className="text-xs font-medium text-[var(--color-ochre)] mb-1">NCERT board tip</p>
-            <p className={`${large ? 'text-sm' : 'text-xs'} text-[var(--color-paper)]/85 leading-relaxed`}>
+            <p className={`${large ? 'text-sm' : 'text-sm lg:text-xs'} text-[var(--color-paper)]/85 leading-relaxed`}>
               {selectedPart.examTip}
             </p>
           </div>
@@ -890,13 +950,13 @@ export const BioLab3D: React.FC = () => {
   return (
     <section
       id="lab"
-      className="relative py-20 lg:py-24 bg-[var(--color-paper)] border-t border-[var(--color-ink)]/10"
+      className="relative py-12 lg:py-24 bg-[var(--color-paper)] border-t border-[var(--color-ink)]/10"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Heading + Grade Filter Tabs + Teaching Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-6 mb-5 lg:mb-7">
           <div className="max-w-xl opens">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+            <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
               The 3D specimen lab
             </h2>
             <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -904,12 +964,12 @@ export const BioLab3D: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-3 lg:flex lg:flex-wrap items-stretch lg:items-center gap-2 lg:gap-2.5">
             {/* Grade Filter Tabs */}
             <div
               role="tablist"
               aria-label="Filter 3D models by NCERT class"
-              className="inline-flex items-center p-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12"
+              className="col-span-3 lg:col-span-1 grid grid-cols-3 lg:inline-flex items-center p-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12"
             >
               {GRADES.map((grade) => {
                 const active = activeGrade === grade;
@@ -920,7 +980,7 @@ export const BioLab3D: React.FC = () => {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleGradeChange(grade)}
-                    className={`px-3.5 py-2 text-sm font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3.5 min-h-11 lg:min-h-0 py-2 text-sm font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[var(--color-ink)] text-[var(--color-paper)]'
                         : 'text-[var(--color-ink)] hover:bg-[var(--color-ink)]/8'
@@ -941,46 +1001,79 @@ export const BioLab3D: React.FC = () => {
                   ? 'Toggle exploded view to separate model parts'
                   : 'Use the phase scrubber below to separate mitosis chromatids'
               }
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-none border transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2 lg:px-3.5 min-h-11 lg:min-h-0 py-2 text-xs sm:text-[13px] lg:text-sm font-medium rounded-none border transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed ${
                 isExploded
                   ? 'bg-[var(--color-ochre)] border-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                   : 'bg-[var(--color-paper)] border-[var(--color-ink)]/25 text-[var(--color-ink)] hover:border-[var(--color-ink)]'
               }`}
             >
-              <Layers className="w-4 h-4" />
+              <Layers className="w-4 h-4 hidden sm:block" />
               {isExploded ? 'Assemble' : 'Exploded View'}
             </button>
 
             <button
               type="button"
               onClick={handleToggleQuizMode}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-none border transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2 lg:px-3.5 min-h-11 lg:min-h-0 py-2 text-xs sm:text-[13px] lg:text-sm font-medium rounded-none border transition-colors whitespace-nowrap shrink-0 ${
                 quizMode
                   ? 'bg-[var(--color-ochre)] border-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                   : 'bg-[var(--color-paper)] border-[var(--color-ink)]/25 text-[var(--color-ink)] hover:border-[var(--color-ink)]'
               }`}
             >
-              <HelpCircle className="w-4 h-4" />
+              <HelpCircle className="w-4 h-4 hidden sm:block" />
               {quizMode ? 'Exit Quiz' : 'Quiz Mode'}
             </button>
 
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-2 lg:px-4 min-h-11 lg:min-h-0 py-2 text-xs sm:text-[13px] lg:text-sm font-bold rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap shrink-0"
             >
-              <Presentation className="w-4 h-4 text-[var(--color-ochre)]" />
+              <Presentation className="w-4 h-4 text-[var(--color-ochre)] hidden sm:block" />
               Smartboard Mode
             </button>
           </div>
         </div>
 
+        {/* Mobile model rail: swipe sideways, tap loads the stage below */}
+        <div
+          ref={chipRailRef}
+          aria-label={`Class ${activeGrade} 3D models`}
+          className="lg:hidden no-scrollbar -mx-4 px-4 mb-4 flex gap-2 overflow-x-auto snap-x"
+        >
+          {modelsForGrade.map((m, idx) => {
+            const isSelected = m.id === modelId;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                data-model-chip={m.id}
+                aria-pressed={isSelected}
+                onClick={() => {
+                  switchToModel(m.id);
+                  scrollStageIntoViewOnMobile();
+                }}
+                className={`snap-start shrink-0 w-40 flex flex-col justify-center text-left px-3 py-2.5 rounded-none border transition-colors ${
+                  isSelected
+                    ? 'bg-[var(--color-ink)] text-[var(--color-paper)] border-[var(--color-ink)]'
+                    : 'bg-[var(--color-paper-2)] text-[var(--color-ink)] border-[var(--color-ink)]/14'
+                }`}
+              >
+                <span className={`block text-[11px] tabular-nums truncate ${isSelected ? 'text-[var(--color-ochre)]' : 'text-[var(--color-muted)]'}`}>
+                  {String(idx + 1).padStart(2, '0')} · {m.chapterTag}
+                </span>
+                <span className="block text-sm font-bold leading-snug mt-0.5">{m.shortTitle}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* 3-Column Smartboard Layout: Model Sidebar Selector | 3D Stage | Structure Inspector */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
           {/* Left: Grade Model Sidebar Selector (Unit-grouped for Class 11) */}
           <aside
             aria-label={`Class ${activeGrade} 3D models`}
-            className="lg:col-span-3 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/14 p-3.5 flex flex-col overflow-hidden lg:max-h-[580px]"
+            className="hidden lg:flex lg:col-span-3 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/14 p-3.5 flex-col overflow-hidden lg:max-h-[580px]"
           >
             <p className="text-xs font-medium text-[var(--color-ink)]/70 px-2 pb-2.5 mb-1 border-b border-[var(--color-ink)]/10 shrink-0">
               Class {activeGrade} models, {modelsForGrade.length} specimens
@@ -1061,7 +1154,7 @@ export const BioLab3D: React.FC = () => {
             className={
               isFullscreen
                 ? 'fixed inset-0 z-50 bg-[var(--color-ink-deep)] flex flex-col'
-                : 'lg:col-span-6 relative rounded-none overflow-hidden bg-[var(--color-ink-deep)] border border-[var(--color-ink)]/20 min-h-[420px] sm:min-h-[530px] flex flex-col'
+                : 'lg:col-span-6 relative rounded-none overflow-hidden bg-[var(--color-ink-deep)] border border-[var(--color-ink)]/20 h-[64svh] min-h-[430px] max-h-[600px] lg:h-auto lg:max-h-none lg:min-h-[530px] flex flex-col scroll-mt-[4.25rem]'
             }
           >
             {/* Dedicated Smartboard Presentation Header Bar */}
@@ -1074,7 +1167,7 @@ export const BioLab3D: React.FC = () => {
                         key={g}
                         type="button"
                         onClick={() => handleGradeChange(g)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-none transition-colors ${
+                        className={`px-2.5 min-h-11 lg:min-h-0 lg:py-1 text-xs font-medium rounded-none transition-colors ${
                           activeGrade === g
                             ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                             : 'text-[var(--color-paper)]/80 hover:text-[var(--color-paper)]'
@@ -1090,7 +1183,7 @@ export const BioLab3D: React.FC = () => {
                       type="button"
                       onClick={() => stepModel(-1)}
                       aria-label="Previous specimen"
-                      className="p-1.5 rounded-none bg-[var(--color-ink)] hover:bg-[var(--color-accent)] text-[var(--color-paper)] transition-colors shrink-0"
+                      className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none bg-[var(--color-ink)] hover:bg-[var(--color-accent)] text-[var(--color-paper)] transition-colors shrink-0"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -1106,7 +1199,7 @@ export const BioLab3D: React.FC = () => {
                       type="button"
                       onClick={() => stepModel(1)}
                       aria-label="Next specimen"
-                      className="p-1.5 rounded-none bg-[var(--color-ink)] hover:bg-[var(--color-accent)] text-[var(--color-paper)] transition-colors shrink-0"
+                      className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none bg-[var(--color-ink)] hover:bg-[var(--color-accent)] text-[var(--color-paper)] transition-colors shrink-0"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -1118,7 +1211,7 @@ export const BioLab3D: React.FC = () => {
                     type="button"
                     onClick={toggleExplodedView}
                     disabled={!canExplode}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold transition-colors whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
+                    className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 rounded-none text-xs font-bold transition-colors whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
                       isExploded
                         ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                         : 'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]'
@@ -1131,7 +1224,7 @@ export const BioLab3D: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleToggleQuizMode}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 rounded-none text-xs font-bold transition-colors whitespace-nowrap ${
                       quizMode
                         ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                         : 'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]'
@@ -1144,7 +1237,7 @@ export const BioLab3D: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowSmartboardPanel((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-medium bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 rounded-none text-xs font-medium bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)] transition-colors whitespace-nowrap"
                   >
                     {showSmartboardPanel ? (
                       <>
@@ -1162,7 +1255,7 @@ export const BioLab3D: React.FC = () => {
                   <button
                     type="button"
                     onClick={toggleFullscreen}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-none text-xs font-bold border border-[var(--color-ochre)]/60 text-[var(--color-ochre)] hover:bg-[var(--color-ochre)] hover:text-[var(--color-ink-deep)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 min-h-11 lg:min-h-0 lg:py-1.5 rounded-none text-xs font-bold border border-[var(--color-ochre)]/60 text-[var(--color-ochre)] hover:bg-[var(--color-ochre)] hover:text-[var(--color-ink-deep)] transition-colors whitespace-nowrap"
                   >
                     <Minimize2 className="w-3.5 h-3.5" />
                     Exit Smartboard
@@ -1174,18 +1267,36 @@ export const BioLab3D: React.FC = () => {
             {/* Main Viewport Row (holds persistent 3D mount + optional Smartboard side drawer) */}
             <div className="flex-1 min-h-0 flex flex-col lg:flex-row relative overflow-hidden">
               {/* Persistent 3D Canvas Area */}
-              <div className="relative flex-1 min-h-[380px] flex flex-col bg-[var(--color-ink-deep)]">
+              <div className="relative flex-1 min-h-0 lg:min-h-[380px] flex flex-col bg-[var(--color-ink-deep)]">
                 <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
                 {/* Top subtle label overlay (solid surface, zero backdrop-blur) */}
                 {!isFullscreen && (
-                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pointer-events-none">
-                    <div className="px-3 py-1.5 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/25 text-xs text-[var(--color-paper)]/92">
-                      <span className="font-medium text-[var(--color-ochre)]">Class {currentSpec.grade}</span>
-                      <span className="mx-1.5" aria-hidden="true">·</span>
-                      <span>{currentSpec.title}</span>
+                  <div className="relative z-10 flex items-center justify-between gap-2 px-3 sm:px-4 pt-3 sm:pt-4 pointer-events-none">
+                    <div className="flex items-center gap-1 pointer-events-auto min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => stepModel(-1)}
+                        aria-label="Previous specimen"
+                        className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/35 text-[var(--color-paper)]"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <div className="px-3 py-2 lg:py-1.5 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/25 text-xs text-[var(--color-paper)]/92 truncate min-w-0">
+                        <span className="font-medium text-[var(--color-ochre)]">Class {currentSpec.grade}</span>
+                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        <span>{currentSpec.title}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => stepModel(1)}
+                        aria-label="Next specimen"
+                        className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/35 text-[var(--color-paper)]"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
                     </div>
-                    <div className="flex items-center gap-2 pointer-events-auto">
+                    <div className="flex items-center gap-2 pointer-events-auto shrink-0">
                       {quizMode && (
                         <div className="px-3 py-1.5 rounded-none bg-[var(--color-ochre)] text-xs font-bold text-[var(--color-ink-deep)] tabular-nums">
                           {identifiedIds.length} / {partsList.length} Identified
@@ -1200,7 +1311,7 @@ export const BioLab3D: React.FC = () => {
                         type="button"
                         onClick={toggleFullscreen}
                         title="Open Fullscreen Smartboard Mode"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/35 text-[11px] font-medium text-[var(--color-paper)] hover:border-[var(--color-ochre)] transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 w-11 h-11 lg:w-auto lg:h-auto px-2.5 lg:py-1.5 rounded-none bg-[var(--color-ink-deep)]/92 border border-[var(--color-ochre)]/35 text-[11px] font-medium text-[var(--color-paper)] hover:border-[var(--color-ochre)] transition-colors"
                       >
                         <Maximize2 className="w-3.5 h-3.5 text-[var(--color-ochre)]" />
                         <span className="hidden sm:inline">Fullscreen</span>
@@ -1233,7 +1344,7 @@ export const BioLab3D: React.FC = () => {
                           onClick={() => handleSelectPart(part.id, true)}
                           style={{ visibility: 'hidden', willChange: 'transform' }}
                           className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-none font-medium whitespace-nowrap border ${
-                            isFullscreen ? 'px-3 py-1.5 text-xs' : 'px-2.5 py-1 text-[11px]'
+                            isFullscreen ? 'px-3 py-1.5 text-xs' : 'px-2 py-1.5 text-[11px] lg:px-2.5 lg:py-1'
                           } ${
                             selectedPartId === part.id
                               ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)] border-[var(--color-paper)]/70 z-20'
@@ -1263,7 +1374,7 @@ export const BioLab3D: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setDockExpanded((v) => !v)}
-                    className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-t-md bg-[var(--color-ink-deep)]/92 border border-b-0 border-[var(--color-ochre)]/30 text-[11px] font-medium text-[var(--color-paper)]/85 hover:text-[var(--color-ochre)] transition-colors"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 px-4 min-h-11 lg:min-h-0 lg:px-3 lg:py-1 rounded-t-md bg-[var(--color-ink-deep)]/92 border border-b-0 border-[var(--color-ochre)]/30 text-xs lg:text-[11px] font-medium text-[var(--color-paper)]/85 hover:text-[var(--color-ochre)] transition-colors"
                     aria-expanded={dockExpanded}
                   >
                     {dockExpanded ? (
@@ -1286,11 +1397,11 @@ export const BioLab3D: React.FC = () => {
                       }`}
                     >
                       {/* Primary action row */}
-                      <div className="flex flex-wrap items-center justify-center gap-2">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2">
                         <button
                           type="button"
                           onClick={() => setAutoRotate((r) => !r)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
+                          className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
                             autoRotate
                               ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                               : 'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]'
@@ -1303,7 +1414,7 @@ export const BioLab3D: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setShowHotspots((h) => !h)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
+                          className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
                             showHotspots
                               ? 'bg-[var(--color-accent)] text-[var(--color-paper)] border border-[var(--color-ochre)]/40'
                               : 'bg-[var(--color-ink)] text-[var(--color-paper)]/80 hover:bg-[var(--color-accent)]'
@@ -1317,7 +1428,7 @@ export const BioLab3D: React.FC = () => {
                           <button
                             type="button"
                             onClick={toggleExplodedView}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
+                            className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 text-xs font-medium rounded-none transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
                               isExploded
                                 ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                                 : 'bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]'
@@ -1356,7 +1467,7 @@ export const BioLab3D: React.FC = () => {
                             max={100}
                             value={Math.round(explodeAmount * 100)}
                             onChange={(e) => setExplodeAmount(Number(e.target.value) / 100)}
-                            className="flex-1 accent-[var(--color-ochre)] cursor-pointer"
+                            className="flex-1 h-8 lg:h-auto accent-[var(--color-ochre)] cursor-pointer"
                           />
                           <span className="text-[var(--color-ochre)] w-8 text-right tabular-nums">
                             {Math.round(explodeAmount * 100)}%
@@ -1372,7 +1483,7 @@ export const BioLab3D: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setManualPhase(null)}
-                                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${
+                                className={`px-2.5 min-h-9 lg:min-h-0 lg:py-1 text-[11px] font-medium rounded transition-colors ${
                                   manualPhase === null
                                     ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                                     : 'bg-[var(--color-ink)] text-[var(--color-paper)]/85 hover:bg-[var(--color-accent)]'
@@ -1387,7 +1498,7 @@ export const BioLab3D: React.FC = () => {
                                     key={preset.label}
                                     type="button"
                                     onClick={() => setManualPhase(preset.value)}
-                                    className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${
+                                    className={`px-2.5 min-h-9 lg:min-h-0 lg:py-1 text-[11px] font-medium rounded transition-colors ${
                                       active
                                         ? 'bg-[var(--color-ochre)] text-[var(--color-ink-deep)]'
                                         : 'bg-[var(--color-ink)] text-[var(--color-paper)]/85 hover:bg-[var(--color-accent)]'
@@ -1408,7 +1519,7 @@ export const BioLab3D: React.FC = () => {
                               max={100}
                               value={Math.round((manualPhase ?? 0.35) * 100)}
                               onChange={(e) => setManualPhase(Number(e.target.value) / 100)}
-                              className="flex-1 accent-[var(--color-ochre)] cursor-pointer"
+                              className="flex-1 h-8 lg:h-auto accent-[var(--color-ochre)] cursor-pointer"
                             />
                           </div>
                           {manualPhase !== null && (
@@ -1437,7 +1548,7 @@ export const BioLab3D: React.FC = () => {
               {isFullscreen && showSmartboardPanel && (
                 <aside
                   aria-label="Smartboard presentation notes"
-                  className="w-full lg:w-[360px] xl:w-[400px] shrink-0 bg-[var(--color-ink)] text-[var(--color-paper)] border-t lg:border-t-0 lg:border-l border-[var(--color-ochre)]/25 p-5 sm:p-6 overflow-y-auto flex flex-col max-h-[38vh] lg:max-h-none"
+                  className="w-full lg:w-[360px] xl:w-[400px] shrink-0 bg-[var(--color-ink)] text-[var(--color-paper)] border-t lg:border-t-0 lg:border-l border-[var(--color-ochre)]/25 p-5 sm:p-6 overflow-y-auto flex flex-col max-h-[42dvh] lg:max-h-none"
                 >
                   {renderInspectorContent(true)}
                 </aside>
@@ -1445,9 +1556,15 @@ export const BioLab3D: React.FC = () => {
             </div>
           </div>
 
+          {!isFullscreen && (
+            <p className="lg:hidden text-xs text-[var(--color-muted)] -mt-1 px-0.5">
+              Drag sideways to rotate the model, pinch to zoom, swipe up or down to scroll the page. Tap a label to inspect that part.
+            </p>
+          )}
+
           {/* Right: Structure & Function Inspector (shown in normal page layout) */}
           {!isFullscreen && (
-            <div className="lg:col-span-3 rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] p-5 flex flex-col border border-[var(--color-ink)]">
+            <div className="lg:col-span-3 rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] p-5 flex flex-col border border-[var(--color-ink)] scroll-mt-[4.25rem]">
               {renderInspectorContent(false)}
             </div>
           )}

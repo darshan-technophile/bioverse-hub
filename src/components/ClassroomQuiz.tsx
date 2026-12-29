@@ -181,12 +181,12 @@ export const ClassroomQuiz: React.FC = () => {
   return (
     <section
       id="quiz"
-      className="relative py-20 lg:py-24 bg-[var(--color-paper)] border-t border-[var(--color-ink)]/10"
+      className="relative py-12 lg:py-24 bg-[var(--color-paper)] border-t border-[var(--color-ink)]/10"
     >
-      <div className="max-w-4xl mx-auto px-5 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-5 lg:mb-6">
           <div className="opens">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
+            <h2 className="text-[1.7rem] sm:text-4xl font-bold text-[var(--color-ink)] leading-tight">
               Daily NCERT check
             </h2>
             <p className="standfirst mt-3 text-[var(--color-ink-2)]">
@@ -194,12 +194,12 @@ export const ClassroomQuiz: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-stretch lg:items-center gap-2 lg:gap-2.5">
             {/* Class Selector */}
             <div
               role="tablist"
               aria-label="Choose quiz class"
-              className="inline-flex items-center p-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12"
+              className="flex-1 lg:flex-none grid grid-cols-3 lg:inline-flex items-center p-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12"
             >
               {GRADES.map((g) => (
                 <button
@@ -208,7 +208,7 @@ export const ClassroomQuiz: React.FC = () => {
                   role="tab"
                   aria-selected={grade === g}
                   onClick={() => handleGradeSwitch(g)}
-                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-2 sm:px-3.5 min-h-11 lg:min-h-0 lg:py-1.5 text-[13px] sm:text-sm font-medium rounded-none transition-colors whitespace-nowrap shrink-0 ${
                     grade === g
                       ? 'bg-[var(--color-ink)] text-[var(--color-paper)]'
                       : 'text-[var(--color-ink)] hover:bg-[var(--color-ink)]/8'
@@ -222,7 +222,7 @@ export const ClassroomQuiz: React.FC = () => {
             <button
               type="button"
               onClick={handleNewSet}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-none border border-[var(--color-ink)]/25 text-[var(--color-ink)] hover:border-[var(--color-ink)] hover:bg-[var(--color-ink)]/5 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-12 lg:min-h-0 lg:py-2 text-[13px] sm:text-sm font-medium rounded-none border border-[var(--color-ink)]/25 text-[var(--color-ink)] hover:border-[var(--color-ink)] hover:bg-[var(--color-ink)]/5 transition-colors whitespace-nowrap"
             >
               <Shuffle className="w-4 h-4" />
               Shuffle
@@ -232,13 +232,13 @@ export const ClassroomQuiz: React.FC = () => {
 
         {/* Question Format + Timer + Smartboard Scoreboard Controls */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex lg:flex-wrap items-center gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">
             {FORMAT_TABS.map((tab) => (
               <button
                 key={tab.value}
                 type="button"
                 onClick={() => handleFormatSwitch(tab.value)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-none border transition-colors whitespace-nowrap ${
+                className={`px-3 min-h-11 lg:min-h-0 lg:py-1.5 shrink-0 text-[13px] lg:text-xs font-medium rounded-none border transition-colors whitespace-nowrap ${
                   formatFilter === tab.value
                     ? 'bg-[var(--color-ochre)]/28 border-[var(--color-ochre)] text-[var(--color-ink)]'
                     : 'bg-[var(--color-paper)] border-[var(--color-ink)]/15 text-[var(--color-muted)] hover:border-[var(--color-ink)]/40'
@@ -251,14 +251,14 @@ export const ClassroomQuiz: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             {/* Timer selector */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12">
+            <div className="inline-flex items-center gap-1 px-2 py-1 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/12">
               <Timer className="w-3.5 h-3.5 text-[var(--color-ink)]" />
               {TIMER_OPTIONS.map((opt) => (
                 <button
                   key={opt.seconds}
                   type="button"
                   onClick={() => setTimerSetting(opt.seconds)}
-                  className={`px-2 py-0.5 rounded font-medium transition-colors ${
+                  className={`px-2.5 min-h-10 lg:min-h-0 lg:py-0.5 rounded font-medium transition-colors ${
                     timerSetting === opt.seconds
                       ? 'bg-[var(--color-ink)] text-[var(--color-paper)]'
                       : 'text-[var(--color-ink)] hover:bg-[var(--color-paper)]/60'
@@ -272,7 +272,7 @@ export const ClassroomQuiz: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowScoreboard((s) => !s)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-none border font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 min-h-11 lg:min-h-0 lg:py-1.5 rounded-none border font-medium transition-colors ${
                 showScoreboard
                   ? 'bg-[var(--color-ink)] border-[var(--color-ink)] text-[var(--color-paper)]'
                   : 'border-[var(--color-ink)]/20 text-[var(--color-ink)] hover:bg-[var(--color-ink)]/5'
@@ -286,14 +286,14 @@ export const ClassroomQuiz: React.FC = () => {
 
         {/* Optional Smartboard Team Scoreboard */}
         {showScoreboard && (
-          <div className="mb-5 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/16 px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="mb-5 rounded-none bg-[var(--color-paper-2)] border border-[var(--color-ink)]/16 px-4 py-3.5 flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold text-[var(--color-ink)]">Team A</span>
               <button
                 type="button"
                 aria-label="Subtract point from Team A"
                 onClick={() => setTeamA((n) => Math.max(0, n - 1))}
-                className="p-1.5 rounded-none border border-[var(--color-ink)]/20 text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
+                className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none border border-[var(--color-ink)]/20 text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -304,7 +304,7 @@ export const ClassroomQuiz: React.FC = () => {
                 type="button"
                 aria-label="Add point to Team A"
                 onClick={() => setTeamA((n) => n + 1)}
-                className="p-1.5 rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]"
+                className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none bg-[var(--color-ink)] text-[var(--color-paper)] hover:bg-[var(--color-accent)]"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -327,7 +327,7 @@ export const ClassroomQuiz: React.FC = () => {
                 type="button"
                 aria-label="Subtract point from Team B"
                 onClick={() => setTeamB((n) => Math.max(0, n - 1))}
-                className="p-1.5 rounded-none border border-[var(--color-ink)]/20 text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
+                className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none border border-[var(--color-ink)]/20 text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -338,7 +338,7 @@ export const ClassroomQuiz: React.FC = () => {
                 type="button"
                 aria-label="Add point to Team B"
                 onClick={() => setTeamB((n) => n + 1)}
-                className="p-1.5 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] hover:bg-[var(--color-ochre-deep)]"
+                className="inline-flex items-center justify-center w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] hover:bg-[var(--color-ochre-deep)]"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -356,7 +356,7 @@ export const ClassroomQuiz: React.FC = () => {
           </div>
 
           {!finished && activeQuestion ? (
-            <div className="p-6 sm:p-10">
+            <div className="p-5 sm:p-10">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[var(--color-paper)]/75 mb-5 tabular-nums">
                 <span>
                   Class {grade}
@@ -400,11 +400,11 @@ export const ClassroomQuiz: React.FC = () => {
                 </div>
               )}
 
-              <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-paper)] leading-snug mb-8">
+              <h3 className="text-[1.35rem] sm:text-3xl font-bold text-[var(--color-paper)] leading-snug mb-6 lg:mb-8">
                 {activeQuestion.question}
               </h3>
 
-              <div className="grid grid-cols-1 gap-3.5">
+              <div className="grid grid-cols-1 gap-2.5 lg:gap-3.5">
                 {activeQuestion.options.map((opt, idx) => {
                   const isCorrectOpt = idx === activeQuestion.correctIndex;
                   const isPicked = idx === chosenOption;
@@ -423,9 +423,9 @@ export const ClassroomQuiz: React.FC = () => {
                       type="button"
                       disabled={hasAnsweredCurrent}
                       onClick={() => handleSelectOption(idx)}
-                      className={`w-full text-left flex items-center justify-between gap-4 px-5 py-4 rounded-none border text-base sm:text-lg font-medium transition-colors ${buttonClasses}`}
+                      className={`w-full text-left flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 min-h-[3.75rem] py-3.5 sm:py-4 rounded-none border text-base sm:text-lg font-medium transition-colors ${buttonClasses}`}
                     >
-                      <span className="flex items-center gap-4">
+                      <span className="flex items-center gap-3 sm:gap-4 min-w-0">
                         <span className="text-sm w-7 h-7 rounded-none bg-[var(--color-paper)]/10 flex items-center justify-center shrink-0">
                           {optionLetters[idx]}
                         </span>
@@ -467,7 +467,7 @@ export const ClassroomQuiz: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] font-bold text-sm hover:bg-[var(--color-ochre-deep)] transition-colors whitespace-nowrap shrink-0"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-12 py-3 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] font-bold text-sm hover:bg-[var(--color-ochre-deep)] transition-colors whitespace-nowrap shrink-0"
                   >
                     {currentIndex + 1 < questions.length ? 'Next Question' : 'View Final Score'}
                     <ArrowRight className="w-4 h-4" />
@@ -476,7 +476,7 @@ export const ClassroomQuiz: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="p-6 sm:p-10">
+            <div className="p-5 sm:p-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-[var(--color-paper)]/15">
                 <div>
                   <p className="text-xs text-[var(--color-ochre)] font-medium mb-1 tabular-nums">
@@ -499,7 +499,7 @@ export const ClassroomQuiz: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRetrySame}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] font-bold text-sm hover:bg-[var(--color-ochre-deep)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 min-h-12 lg:min-h-0 lg:py-2.5 rounded-none bg-[var(--color-ochre)] text-[var(--color-ink-deep)] font-bold text-sm hover:bg-[var(--color-ochre-deep)] transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-4 h-4" />
                     Retry Quiz
@@ -507,7 +507,7 @@ export const ClassroomQuiz: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNewSet}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-none border border-[var(--color-paper)]/25 text-[var(--color-paper)] font-medium text-sm hover:border-[var(--color-ochre)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 min-h-12 lg:min-h-0 lg:py-2.5 rounded-none border border-[var(--color-paper)]/25 text-[var(--color-paper)] font-medium text-sm hover:border-[var(--color-ochre)] transition-colors whitespace-nowrap"
                   >
                     <Shuffle className="w-4 h-4" />
                     New Set
