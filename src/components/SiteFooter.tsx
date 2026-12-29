@@ -36,6 +36,11 @@ export const SiteFooter: React.FC = () => {
             <p className="text-sm text-[var(--color-paper)]/75 leading-relaxed max-w-sm">
               Open any model in Smartboard Mode for a fullscreen stage with large labels, exploded view, phase scrubbing and a hide-the-labels quiz mode for the whole class.
             </p>
+            <p className="mt-3 text-sm">
+              <a href="/diagnose.html" className="underline underline-offset-4 hover:no-underline">
+                Display looks broken on your board? Run the smartboard check
+              </a>
+            </p>
           </div>
         </div>
 

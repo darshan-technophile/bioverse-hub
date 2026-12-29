@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BioVerse Hub — Smartboard check</title>
+    <style>
+      body { font-family: Arial, Helvetica, sans-serif; background: #f7f5f0; color: #0c0d12; margin: 0; padding: 24px; }
+      h1 { font-size: 28px; margin: 0 0 4px; }
+      p.sub { color: #615d57; margin: 0 0 20px; }
+      table { border-collapse: collapse; width: 100%; max-width: 820px; background: #fff; }
+      td, th { border: 1px solid #d0cdc7; padding: 10px 12px; text-align: left; font-size: 16px; }
+      th { background: #0c0d12; color: #f7f5f0; }
+      .pass { color: #21763c; font-weight: bold; }
+      .fail { color: #be2323; font-weight: bold; }
+      .wait { color: #615d57; }
+      #ua { font-size: 13px; color: #615d57; word-break: break-all; max-width: 820px; }
+      a.btn { display: inline-block; margin-top: 20px; background: #0c0d12; color: #f7f5f0; padding: 12px 20px; text-decoration: none; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>BioVerse Hub — Smartboard check</h1>
+    <p class="sub">If the site looks colourless or overlapping on this board, this page shows why. Photograph it and send it to Darshan.</p>
+    <table>
+      <tr><th>Check</th><th>Result</th><th>What it means</th></tr>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="ua"></p>
+    <a class="btn" href="/">Open BioVerse Hub</a>
+
+    <script>
+      (function () {
+        var rows = document.getElementById('rows');
+        function add(name, meaning) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td></td><td class="wait">checking…</td><td></td>';
+          tr.cells[0].textContent = name;
+          tr.cells[2].textContent = meaning;
+          rows.appendChild(tr);
+          return function (ok, label) {
+            tr.cells[1].textContent = label || (ok ? 'PASS' : 'FAIL');
+            tr.cells[1].className = ok ? 'pass' : 'fail';
+          };
+        }
+        function cssTest(css, prop, expected) {
+          var el = document.createElement('div');
+          el.style.cssText = 'position:absolute;visibility:hidden';
+          document.body.appendChild(el);
+          var style = document.createElement('style');
+          style.textContent = css.replace(/EL/g, '#' + (el.id = 'bv-probe-' + Math.random().toString(36).slice(2)));
+          document.head.appendChild(style);
+          var value = window.getComputedStyle(el)[prop];
+          document.body.removeChild(el);
+          document.head.removeChild(style);
+          return value === expected;
+        }
+
+        document.getElementById('ua').textContent = 'Browser: ' + navigator.userAgent;
+
+        add('Cascade layers (@layer)', 'Tailwind v4 puts all layout in @layer. FAIL here = colourless, overlapping page on old browsers. The site now ships layer-free CSS, so this may fail harmlessly.')(
+          cssTest('@layer bv { EL { color: rgb(1, 2, 3); } }', 'color', 'rgb(1, 2, 3)')
+        );
+        add('oklch() colours', 'FAIL = theme colours dropped. The site now ships hex colours, so this may fail harmlessly.')(
+          !!(window.CSS && CSS.supports && CSS.supports('color', 'oklch(50% 0.1 150)'))
+        );
+        add('color-mix()', 'FAIL = translucent colours dropped. The site now ships rgba fallbacks.')(
+          !!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in oklab, red 50%, transparent)'))
+        );
+        add('WebGL2 (3D models)', 'FAIL = the 3D lab cannot render models on this board.')(
+          (function () { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })()
+        );
+
+        var doneFonts = add('Google Fonts reachable', 'FAIL = school firewall blocks fonts.googleapis.com. Site falls back to system fonts; layout and colour are unaffected.');
+        if (document.fonts && document.fonts.load) {
+          var link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap';
+          link.onload = function () {
+            document.fonts.load('700 16px "Bricolage Grotesque"').then(
+              function (faces) { doneFonts(faces.length > 0); },
+              function () { doneFonts(false); }
+            );
+          };
+          link.onerror = function () { doneFonts(false); };
+          document.head.appendChild(link);
+          setTimeout(function () { /* leave as checking if very slow */ }, 8000);
+        } else {
+          doneFonts(false, 'FAIL (no Font Loading API)');
+        }
+
+        var doneJs = add('Site JavaScript reachable', 'FAIL = firewall/proxy blocks the app bundle from this domain.');
+        fetch('/', { cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var m = html.match(/src="(\/assets\/[^"]+\.js)"/);
+            if (!m) { doneJs(false, 'FAIL (no bundle in page)'); return; }
+            return fetch(m[1], { cache: 'no-store' }).then(function (r) {
+              doneJs(r.ok, r.ok ? 'PASS' : 'FAIL (HTTP ' + r.status + ')');
+            });
+          })
+          .catch(function () { doneJs(false); });
+
+        var doneInline = add('Inline styles allowed', 'FAIL = something strips <style> from the page.');
+        doneInline(cssTest('EL { background-color: rgb(4, 5, 6); }', 'backgroundColor', 'rgb(4, 5, 6)'));
+      })();
+    </script>
+  </body>
+</html>
