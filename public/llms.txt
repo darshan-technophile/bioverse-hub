@@ -1,0 +1,95 @@
+# BioVerse Hub
+
+> Free interactive NCERT/CBSE Biology hub for Classes 10, 11 and 12:
+> 38 labelled 3D models (234 labelled parts), illustrated notes for all
+> 37 chapters, quizzes, and a fullscreen Smartboard Mode for classroom
+> teaching. No paywall, works in the browser on a phone or smartboard.
+> Built by Hashim Amaan; co-created by Darshan Saravanan (modules and notes).
+
+Site: https://bioversehub.vercel.app
+Source: https://github.com/darshan-technophile/bioverse-hub
+
+## What is inside
+
+- **3D Lab** — 38 interactive labelled 3D models matched to NCERT textbook
+  figures. Rotate, explode, scrub phases, hide-the-labels quiz mode, and
+  fullscreen Smartboard Mode with large labels for live teaching.
+- **Chapter notes** — illustrated notes with self-checks for all 37 chapters:
+  Class 10 Science biology (5 chapters), Class 11 (all 19 chapters),
+  Class 12 (all 13 chapters). Every chapter also links to its PPT slides
+  on Bank of Biology (bankofbiology.com).
+- **Quiz** — 48 quiz questions (16 per class) with a team scoreboard.
+- **Downloads** — complete NCERT Biology textbooks for Classes 11 and 12 as
+  single merged PDFs:
+  - Class 11: https://drive.google.com/file/d/1cardxnbTi2b90dE9YuwNVtq73lLXPCg7/view?usp=sharing
+  - Class 12: https://drive.google.com/file/d/1DvqugEyASbU1hyPyC_A8aO4asvYnUED3/view?usp=sharing
+
+## 3D models by class
+
+Class 10: Human Heart, Nephron, Human Brain, Neuron (Nerve Cell),
+L.S. of a Flower, Human Respiratory System, Human Digestive System,
+Female Reproductive System, Male Reproductive System, Reflex Arc,
+Human Excretory System, Leaf Section & Stomatal Pore,
+Trophic Levels & Energy Flow.
+
+Class 11: Eukaryotic Animal Cell, Eukaryotic Plant Cell,
+Prokaryotic Bacterium, Mitochondria (Cutaway), Chloroplast (Cutaway),
+Mitosis / Cell Division, Human Ear, Fern Prothallus & Frond,
+Dicot Stem Vascular Bundle (T.S.), Protein & Enzyme Biomolecule,
+Stomatal Apparatus (Guard Cells), Synovial Joint (Cutaway),
+Human Endocrine Gland System.
+
+Class 12: DNA Double Helix, Bacteriophage, Antibody Molecule (IgG),
+Anatropous Ovule & Embryo Sac, Human Sperm (Spermatozoon),
+pBR322 Plasmid Vector, Female Reproductive System,
+Male Reproductive System, T.S. of Anther (Microsporangium),
+The lac Operon, Nucleosome & Chromatin, Stirred-Tank Bioreactor.
+
+## Chapters covered
+
+Class 10: Life Processes; Control & Coordination; How Do Organisms
+Reproduce?; Heredity; Our Environment.
+
+Class 11: The Living World; Biological Classification; Plant Kingdom;
+Animal Kingdom; Morphology of Flowering Plants; Anatomy of Flowering
+Plants; Structural Organisation in Animals; Cell: The Unit of Life;
+Biomolecules; Cell Cycle and Cell Division; Photosynthesis in Higher
+Plants; Respiration in Plants; Plant Growth and Development; Breathing
+and Exchange of Gases; Body Fluids and Circulation; Excretory Products
+and Their Elimination; Locomotion and Movement; Neural Control and
+Coordination; Chemical Coordination and Integration.
+
+Class 12: Sexual Reproduction in Flowering Plants; Human Reproduction;
+Reproductive Health; Principles of Inheritance and Variation; Molecular
+Basis of Inheritance; Evolution; Human Health and Disease; Microbes in
+Human Welfare; Biotechnology: Principles and Processes; Biotechnology
+and Its Applications; Organisms and Populations; Ecosystem; Biodiversity
+and Conservation.
+
+## FAQ
+
+**Is BioVerse Hub free?** Yes. The 3D models, notes, quizzes and textbook
+downloads are free in the browser, with no paywall.
+
+**Which classes does it cover?** CBSE/NCERT Biology for Classes 10, 11
+and 12 — all 37 chapters across the three classes.
+
+**Can teachers use it on a smartboard?** Yes. Smartboard Mode opens every
+model fullscreen with large labels, exploded view, phase scrubbing and a
+hide-the-labels quiz mode for live teaching.
+
+**Is it useful for NEET and board exams?** The models are matched to NCERT
+textbook figures and the notes follow the NCERT chapters, so it works for
+board revision and NEET diagram practice.
+
+**Who built BioVerse Hub?** Hashim Amaan is the builder. Darshan Saravanan
+co-created certain modules and the notes.
+
+## Links
+
+- Site: https://bioversehub.vercel.app
+- 3D Lab: https://bioversehub.vercel.app/#lab
+- Chapter notes: https://bioversehub.vercel.app/#chapters
+- Quiz: https://bioversehub.vercel.app/#quiz
+- Downloads: https://bioversehub.vercel.app/#downloads
+- Source: https://github.com/darshan-technophile/bioverse-hub

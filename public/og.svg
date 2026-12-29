@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="BioVerse Hub — NCERT Biology 3D models, notes and quizzes for Classes 10, 11 and 12">
+  <rect width="1200" height="630" fill="#17141f"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#d9a441"/>
+  <text x="80" y="210" font-family="Georgia, 'Times New Roman', serif" font-size="104" font-weight="bold" fill="#f7f3ea">BioVerse Hub</text>
+  <text x="84" y="300" font-family="Georgia, serif" font-size="42" fill="#d9a441">Biology you can turn in your hands</text>
+  <text x="84" y="400" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#cfc9bd">NCERT Biology, Classes 10, 11 &amp; 12</text>
+  <text x="84" y="455" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#cfc9bd">38 labelled 3D models · 37 chapters · Smartboard Mode</text>
+  <text x="84" y="545" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" fill="#f7f3ea">bioversehub.vercel.app</text>
+</svg>

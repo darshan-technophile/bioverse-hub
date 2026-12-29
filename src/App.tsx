@@ -20,6 +20,7 @@ import { ResourceVault } from './components/ResourceVault';
 import { ClassroomQuiz } from './components/ClassroomQuiz';
 import { SiteFooter } from './components/SiteFooter';
 import { DownloadsAbout } from './components/DownloadsAbout';
+import { FaqSection } from './components/FaqSection';
 
 const BioLab3D = lazy(() =>
   import('./components/BioLab3D').then((m) => ({ default: m.BioLab3D }))
@@ -259,6 +260,7 @@ export default function App() {
         <ResourceVault onNotify={showToast} />
         <ClassroomQuiz />
         <DownloadsAbout />
+        <FaqSection />
         <SiteFooter />
       </main>
 

@@ -1,4 +1,6 @@
-# BioVerse Hub
+# BioVerse Hub — NCERT Biology 3D Models, Notes & Quizzes (Classes 10, 11, 12)
+
+**Live: https://bioversehub.vercel.app** · Free CBSE/NCERT Biology hub with 38 labelled interactive 3D models, notes for all 37 chapters, quizzes, textbook downloads and Smartboard Mode. For search engines and LLMs: [/llms.txt](https://bioversehub.vercel.app/llms.txt), [/robots.txt](https://bioversehub.vercel.app/robots.txt), [/sitemap.xml](https://bioversehub.vercel.app/sitemap.xml).
 
 NCERT Biology classroom hub for Classes 10, 11 and 12: labelled interactive 3D models, illustrated chapter notes with self-checks, and timed quizzes with a team scoreboard. Every model opens in a fullscreen **Smartboard Mode** with large labels, exploded view, phase scrubbing and a hide-the-labels quiz mode for live teaching.
 
